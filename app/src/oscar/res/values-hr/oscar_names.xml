@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by scripts/oscar_names.py -->
+<resources>
+    <string name="spell_checker_service_name">Oscar AI Keyboard provjera pravopisa</string>
+    <string name="ime_settings">Oscar AI postavke</string>
+    <string name="android_spell_checker_settings">Postavke Oscar AI Keyboard provjere pravopisa</string>
+</resources>

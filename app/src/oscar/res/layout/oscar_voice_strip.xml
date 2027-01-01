@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The contents of VoiceStripView. Colours of the icons come from the keyboard's theme. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:layout_height="40dp"
+    tools:layout_width="match_parent"
+    tools:orientation="horizontal"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <ImageView
+        android:id="@+id/oscar_improve"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="5dp"
+        android:contentDescription="@string/oscar_online_switch"
+        android:src="@drawable/oscar_main"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/oscar_voice_icons"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/oscar_mic"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_vertical"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/spoken_description_mic"
+            android:src="@drawable/oscar_ic_mic" />
+
+        <ImageView
+            android:id="@+id/oscar_copy"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="5dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@android:string/copy"
+            android:src="@drawable/oscar_ic_copy" />
+
+        <ImageView
+            android:id="@+id/oscar_delete"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="5dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/spoken_description_delete"
+            android:padding="4dp"
+            android:src="@drawable/ic_undo" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/oscar_recording"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/oscar_done"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/oscar_done_button"
+            android:drawableStart="@drawable/oscar_ic_check"
+            android:minWidth="68dp"
+            android:paddingHorizontal="8dp"
+            android:text="@string/oscar_done"
+            android:textAllCaps="false"
+            android:textColor="#2E7D32"
+            android:textSize="15dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/oscar_recording_dot" />
+
+            <Chronometer
+                android:id="@+id/oscar_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/oscar_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/oscar_cancel_button"
+            android:minWidth="68dp"
+            android:paddingHorizontal="8dp"
+            android:text="@android:string/cancel"
+            android:textAllCaps="false"
+            android:textColor="#C62828"
+            android:textSize="15dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/oscar_message"
+        android:layout_width="match_parent"
+        android:layout_height="35dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/oscar_message_background"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingHorizontal="8dp"
+        android:textColor="#000000"
+        android:textSize="16sp"
+        android:visibility="gone" />
+</merge>

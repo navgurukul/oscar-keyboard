@@ -76,7 +76,7 @@ public final class BinaryDictionary extends Dictionary {
     public static final String DICT_FILE_NAME_SUFFIX_FOR_MIGRATION = ".migrate";
     public static final String DIR_NAME_SUFFIX_FOR_RECORD_MIGRATION = ".migrating";
 
-    private long mNativeDict;
+    long mNativeDict; // OSCAR: not private
     private final long mDictSize;
     private final String mDictFilePath;
     private final boolean mUseFullEditDistance;
@@ -175,7 +175,7 @@ public final class BinaryDictionary extends Dictionary {
             ArrayList<boolean[]> outNgramPrevWordIsBeginningOfSentenceArray,
             ArrayList<int[]> outNgramTargets, ArrayList<int[]> outNgramProbabilityInfo,
             ArrayList<int[]> outShortcutTargets, ArrayList<Integer> outShortcutProbabilities);
-    private static native int getNextWordNative(long dict, int token, int[] outCodePoints,
+    static native int getNextWordNative(/* OSCAR: not private */ long dict, int token, int[] outCodePoints,
             boolean[] outIsBeginningOfSentence);
     private static native void getSuggestionsNative(long dict, long proximityInfo,
             long traverseSession, int[] xCoordinates, int[] yCoordinates, int[] times,

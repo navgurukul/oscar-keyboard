@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by scripts/oscar_names.py -->
+<resources>
+    <string name="spell_checker_service_name">Spell Checker ng Oscar AI Keyboard</string>
+    <string name="ime_settings">Mga Setting ng Oscar AI</string>
+    <string name="android_spell_checker_settings">Oscar AI Keyboard Spell Checker Settings</string>
+</resources>

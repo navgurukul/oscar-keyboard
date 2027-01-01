@@ -1,0 +1,21 @@
+[package]
+name = "oscar_voice"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "JNI bridge between the keyboard and tinyasr (on-device speech recognition)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false }
+# Keep this commit in step with VoicePack.kt: the model files are read by this library version.
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

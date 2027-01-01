@@ -24,7 +24,7 @@ public final class GestureEnabler {
 
     // Note that this method is called from a non-UI thread.
     public void setMainDictionaryAvailability(final boolean mainDictionaryAvailable) {
-        mMainDictionaryAvailable = mainDictionaryAvailable;
+        mMainDictionaryAvailable = mainDictionaryAvailable || org.oscar.kb.swipe.SwipeTyping.hasOwnWords(); // OSCAR
         updateGestureHandlingMode();
     }
 

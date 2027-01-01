@@ -40,6 +40,8 @@ import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.oscar.kb.swipe.SwipeLanguage // OSCAR
+import org.oscar.kb.swipe.SwipeTyping // OSCAR
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -486,6 +488,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         composedData: ComposedData, ngramContext: NgramContext, keyboard: Keyboard,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: Int
     ): SuggestionResults {
+        if (composedData.mIsBatchMode) return swipedWords(composedData, ngramContext, keyboard, settingsValuesForSuggestion, inputStyle) // OSCAR
         val proximityInfoHandle = keyboard.proximityInfo.nativeProximityInfo
         val weightOfLangModelVsSpatialModel = floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
 
@@ -515,6 +518,13 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         return suggestionResults
     }
+
+    // OSCAR: two functions for swipe typing
+    fun swipeLanguages() = dictionaryGroups.map { SwipeLanguage(it.locale, it.getWeightForLocale(dictionaryGroups, true), it::getDict) }
+
+    private fun swipedWords(data: ComposedData, context: NgramContext, keyboard: Keyboard, settings: SettingsValuesForSuggestion, inputStyle: Int) =
+        SwipeTyping.suggest(swipeLanguages(), data.mInputPointers, keyboard, inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH,
+            context.isBeginningOfSentenceContext, settings.mBlockPotentiallyOffensive, ::isBlacklisted)
 
     private fun getSuggestions(
         composedData: ComposedData, ngramContext: NgramContext,

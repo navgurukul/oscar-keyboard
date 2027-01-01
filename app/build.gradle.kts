@@ -145,3 +145,5 @@ dependencies {
     testImplementation("androidx.test:runner:1.7.0")
     testImplementation("androidx.test:core:1.7.0")
 }
+
+apply(from = "oscar.gradle") // OSCAR

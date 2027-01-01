@@ -1,0 +1,77 @@
+name: Voice engine
+# Tests native/voice, measures its accuracy on public FLEURS recordings, and builds the Android libraries.
+on:
+  push:
+    paths: ['native/voice/**', '.github/workflows/voice-engine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MODELS: https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models
+jobs:
+  accuracy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: en, fleurs: en_us, model: en-ru-uk, max: 15 }
+          - { lang: hi, fleurs: hi_in, model: hi-mr-ur, max: 20 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release
+        working-directory: native/voice
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Get 150 recordings
+        run: |
+          python3 - <<'P'
+          import collections, csv, os, random, re, subprocess, tarfile, urllib.request
+          u='https://huggingface.co/datasets/google/fleurs/resolve/main/data/${{ matrix.fleurs }}/'
+          t={r[1]:r[2] for r in csv.reader(urllib.request.urlopen(u+'test.tsv').read().decode().splitlines(),delimiter='\t',quoting=csv.QUOTE_NONE)}
+          os.makedirs('wav'); out=[]
+          with tarfile.open(fileobj=urllib.request.urlopen(u+'audio/test.tar.gz'),mode='r|gz') as tar:
+              for m in tar:
+                  n=os.path.basename(m.name)
+                  if not m.isfile() or n not in t: continue
+                  open('raw.wav','wb').write(tar.extractfile(m).read())
+                  subprocess.run(['ffmpeg','-v','error','-y','-i','raw.wav','-ar','16000','-ac','1','-c:a','pcm_s16le','wav/'+n],check=True)
+                  out.append(n)
+                  if len(out)==150: break
+          # words of one test sentence only, and names where the script shows them: what people would save
+          words=lambda s: re.findall(r'[^\W\d_][\w\u0900-\u0963]*',s)
+          names=lambda s: [w for w in words(s)[1:] if w[0].isupper()] if '${{ matrix.lang }}'=='en' else words(s)
+          count=collections.Counter(w.lower() for s in set(t.values()) for w in set(words(s)))
+          rare={n:[w for w in dict.fromkeys(names(t[n])) if count[w.lower()]==1 and len(w)>=5][:4] for n in out}
+          r=random.Random(1)
+          with open('list.tsv','w') as f:
+              for n in out:
+                  other=sorted({w for m in out if t[m]!=t[n] for w in rare[m]})
+                  f.write('\t'.join([f'{os.getcwd()}/wav/{n}',t[n],'|'.join(rare[n]),'|'.join(r.sample(other,min(40,len(other))))])+'\n')
+          P
+      - name: Measure tinyasr
+        shell: bash # fails when a command before a pipe fails
+        run: |
+          curl -sSfL $MODELS/${{ matrix.model }}.tzf.gz | gunzip > model.tzf
+          curl -sSfL $MODELS/silero_vad.onnx.gz | gunzip > vad.onnx
+          cargo run --release --manifest-path native/voice/Cargo.toml --example wer -- model.tzf vad.onnx ${{ matrix.lang }} list.tsv ${{ matrix.max }} | tee out.txt
+          grep RESULT out.txt >> "$GITHUB_STEP_SUMMARY"
+  libs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+      - run: cargo install cargo-ndk --locked --version 3.5.4
+      - name: Build (16 KB pages, needed by Android 15)
+        working-directory: native/voice
+        env:
+          RUSTFLAGS: -C link-arg=-Wl,-z,max-page-size=16384
+        run: |
+          cargo ndk -p 26 -t arm64-v8a -t x86_64 -t x86 -o out build --release
+          # tinyasr's 32-bit ARM code needs NEON, which every Android 8+ phone has
+          RUSTFLAGS="$RUSTFLAGS -C target-feature=+neon" cargo ndk -p 26 -t armeabi-v7a -o out build --release
+      - run: |
+          find native/voice/out -name '*.so' -exec ls -l {} \; -exec sh -c 'readelf -lW $1 | grep LOAD' _ {} \;
+          find native/voice/out -name '*.so' ! -name 'liboscar_voice.so' -delete
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-libs, path: native/voice/out, if-no-files-found: error }

@@ -44,7 +44,7 @@ import java.util.concurrent.Semaphore;
 /**
  * Service for spell checking, using LatinIME's dictionaries and mechanisms.
  */
-public final class AndroidSpellCheckerService extends SpellCheckerService
+public /* OSCAR: not final */ class AndroidSpellCheckerService extends SpellCheckerService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     public static final int SPELLCHECKER_DUMMY_KEYBOARD_WIDTH = 480;

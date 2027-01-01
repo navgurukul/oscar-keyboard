@@ -46,6 +46,7 @@ import helium314.keyboard.latin.utils.writeCustomKeyCodes
 import helium314.keyboard.settings.screens.colorPrefsAndResIds
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.oscar.kb.latin.SettingsVersion as BuildConfig // OSCAR
 import java.io.File
 import java.util.EnumMap
 import kotlin.collections.component1
@@ -53,6 +54,7 @@ import kotlin.collections.component2
 import kotlin.collections.set
 
 fun checkVersionUpgrade(context: Context) {
+    BuildConfig.prepare(context) // OSCAR
     val prefs = context.prefs()
     val oldVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
     if (oldVersion != BuildConfig.VERSION_CODE)

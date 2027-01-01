@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Oscar's additions to HeliBoard's manifest in src/main.
+    The names of LatinIME, AndroidSpellCheckerService and SetupActivity must never change: phones remember the enabled
+    keyboard, the chosen spell checker and the icon on the home screen by them.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application>
+        <!-- in place of HeliBoard's own services, with the same attributes -->
+        <service android:name="helium314.keyboard.latin.LatinIME" tools:node="remove" />
+        <service android:name="org.oscar.kb.latin.LatinIME"
+                android:label="@string/english_ime_name"
+                android:permission="android.permission.BIND_INPUT_METHOD"
+                android:directBootAware="true"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method_dummy" />
+        </service>
+
+        <service android:name="helium314.keyboard.latin.spellcheck.AndroidSpellCheckerService" tools:node="remove" />
+        <service android:name="org.oscar.kb.latin.spellcheck.AndroidSpellCheckerService"
+                android:label="@string/spell_checker_service_name"
+                android:permission="android.permission.BIND_TEXT_SERVICE"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data android:name="android.view.textservice.scs"
+                    android:resource="@xml/spellchecker" />
+        </service>
+
+        <!-- Oscar's SetupActivity is the one with an icon on the home screen -->
+        <activity android:name="helium314.keyboard.settings.SettingsActivity">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+
+        <!-- first steps and home screen -->
+        <activity android:name="org.oscar.kb.latin.setup.SetupActivity"
+                android:theme="@style/OscarTheme"
+                android:launchMode="singleTask"
+                android:screenOrientation="portrait"
+                android:noHistory="true"
+                android:exported="true"
+                tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name="org.oscar.kb.latin.setup.SetupStepsActivity"
+                android:theme="@style/OscarTheme"
+                android:screenOrientation="portrait"
+                android:exported="false"
+                tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity android:name="org.oscar.kb.latin.setup.HomeActivity"
+                android:theme="@style/OscarTheme"
+                android:screenOrientation="portrait"
+                android:exported="false"
+                tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity android:name="org.oscar.kb.latin.setup.TextActivity"
+                android:theme="@style/OscarTheme"
+                android:screenOrientation="portrait"
+                android:exported="false"
+                tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+        <activity android:name="org.oscar.kb.latin.setup.PromptHistoryActivity"
+                android:theme="@style/OscarTheme"
+                android:screenOrientation="portrait"
+                android:exported="false"
+                tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- the optional online extra -->
+        <activity android:name="org.oscar.kb.account.OnlineSettingsActivity"
+                android:theme="@style/platformActivityTheme"
+                android:label="@string/oscar_online_title"
+                android:exported="false" />
+        <!-- where the browser returns to after signing in -->
+        <activity android:name="org.oscar.kb.account.SignInActivity"
+                android:theme="@android:style/Theme.NoDisplay"
+                android:excludeFromRecents="true"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="oscar" android:host="auth" android:path="/callback" />
+            </intent-filter>
+        </activity>
+
+        <!-- voice typing -->
+        <service android:name="org.oscar.kb.service.SpeechRecognitionService"
+                android:exported="false"
+                android:foregroundServiceType="microphone"
+                android:permission="android.permission.FOREGROUND_SERVICE" />
+        <receiver android:name="org.oscar.kb.broadcastReceiver.DestroyServiceReceiver" android:exported="false" />
+    </application>
+</manifest>

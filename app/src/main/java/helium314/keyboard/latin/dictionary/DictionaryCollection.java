@@ -23,7 +23,7 @@ import java.util.Locale;
  */
 public final class DictionaryCollection extends Dictionary {
     private final String TAG = DictionaryCollection.class.getSimpleName();
-    private final ArrayList<Dictionary> mDictionaries;
+    final ArrayList<Dictionary> mDictionaries; // OSCAR: not private
     private final float[] mWeights;
 
     public DictionaryCollection(final String dictType, final Locale locale,
