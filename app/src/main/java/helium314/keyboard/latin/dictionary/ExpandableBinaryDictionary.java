@@ -75,7 +75,7 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
      * The binary dictionary generated dynamically from the fusion dictionary. This is used to
      * answer unigram and bigram queries.
      */
-    private BinaryDictionary mBinaryDictionary;
+    BinaryDictionary mBinaryDictionary; ReentrantReadWriteLock.ReadLock readLock() { return mLock.readLock(); } // OSCAR: not private
 
     /**
      * The name of this dictionary, used as a part of the filename for storing the binary

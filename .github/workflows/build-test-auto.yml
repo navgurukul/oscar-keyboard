@@ -1,5 +1,4 @@
 name: Test build
-# builds only for a single abi and does not produce an APK
 
 on:
 # disabled on push: when I push to non-main, I do a PR anyway
@@ -10,7 +9,9 @@ on:
 #      - 'app/**'
   pull_request:
     paths:
-      - 'app/src/main/java**'
+      - 'app/**' # OSCAR
+      - '**.kts' # OSCAR
+      - 'scripts/**' # OSCAR
   workflow_dispatch:
 
 jobs:
@@ -24,7 +25,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21' # OSCAR: Robolectric needs it
           distribution: 'temurin'
 
       - uses: gradle/actions/setup-gradle@v3
@@ -33,7 +34,14 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew testRunTestsUnitTest
+        run: python3 scripts/oscar_names.py --check && ./gradlew assembleOscarDebug testOscarRunTestsUnitTest --continue # OSCAR
+
+      - name: Upload APK # OSCAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-debug
+          path: app/build/outputs/apk/oscar/debug/*.apk
+        if: ${{ always() }}
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

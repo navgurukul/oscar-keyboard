@@ -1,0 +1,88 @@
+// Everything that makes this HeliBoard Oscar AI Keyboard. HeliBoard's own app/build.gradle.kts only has the line that
+// applies this file, see docs/UPSTREAM.md.
+
+def oscarVersion = '3.0'
+
+// Not in git. Release builds are unsigned without it.
+def key = new Properties()
+def keyFile = rootProject.file('key.properties')
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    flavorDimensions += 'app'
+    productFlavors {
+        oscar {
+            dimension = 'app'
+            applicationId = 'com.oscar.aikeyboard'
+            versionCode = (findProperty('oscarVersionCode') ?: 15) as int // the release workflow takes the next one of Google Play
+            versionName = oscarVersion
+            minSdk = 26 // the voice engine needs it
+            targetSdk = 36
+            // HeliBoard upgrades the saved settings by its own version number, see SettingsVersion.kt
+            buildConfigField 'int', 'HELIBOARD_VERSION_CODE', "${android.defaultConfig.versionCode}"
+        }
+    }
+
+    signingConfigs {
+        if (keyFile.exists()) {
+            release {
+                storeFile = rootProject.file(key['storeFile'])
+                storePassword = key['storePassword']
+                keyAlias = key['keyAlias']
+                keyPassword = key['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keyFile.exists()) signingConfig = signingConfigs.release
+        }
+        // the same id for every build, which the scripts and the phone test expect
+        debug { applicationIdSuffix = '' }
+        debugNoMinify { applicationIdSuffix = '' }
+    }
+
+    // only one build type gets unit tests: HeliBoard's, which skips tests that need the internet or are known to fail
+    testBuildType = 'runTests'
+    testOptions {
+        unitTests.all {
+            filter { excludeTestsMatching '*.XLinkTest' } // whether the links in HeliBoard's documents still work
+        }
+    }
+
+    sourceSets {
+        // these only call the app "HeliBoard debug", and would win over Oscar's name
+        debug { res.srcDirs = [] }
+        debugNoMinify { res.srcDirs = [] }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false // the libraries are read from the APK, which Google Play wants for 16 KB pages
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.proguardFiles.add(layout.projectDirectory.file('src/oscar/proguard-rules.pro'))
+        variant.outputs.each { it.outputFileName.set("OscarAI_${oscarVersion}-${variant.buildType}.apk") }
+    }
+}
+
+dependencies {
+    // Oscar's own screens
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.google.android.material:material:1.12.0'
+
+    // voice typing and its history
+    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+
+    // voice pack download and the online extra
+    implementation 'com.squareup.okhttp3:okhttp:4.11.0'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.11.0'
+}

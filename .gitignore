@@ -15,3 +15,12 @@ tools/*.txt
 *.patch
 *.diff
 *.sh
+
+# OSCAR
+!/scripts/*.sh
+/oscar_release
+/oscar.ai.keystore.details
+/key.properties
+# The log of prompts is private, never in this public repository
+prompts-for-learning.md
+/phone-test/

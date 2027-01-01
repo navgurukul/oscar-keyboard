@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by scripts/oscar_names.py -->
+<resources>
+    <string name="spell_checker_service_name">‫Oscar AI Keyboard‬ لفظ جوڑن والا</string>
+    <string name="ime_settings">‫Oscar AI‬ سیٹنگاں</string>
+    <string name="android_spell_checker_settings">‫Oscar AI Keyboard لفظ جوڑ دیاں سیٹنگاں‬</string>
+</resources>

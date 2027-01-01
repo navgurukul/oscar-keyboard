@@ -204,6 +204,7 @@ object SubtypeSettings {
         subtypes.map { it.toPref() }.toSortedSet().joinToString(Separators.SETS)
 
     fun init(context: Context) {
+        org.oscar.kb.latin.SettingsVersion.setOldLanguagesAside(context) // OSCAR
         SubtypeLocaleUtils.init(context) // necessary to get the correct getKeyboardLayoutSetName
 
         // necessary to set system locales at start, because for some weird reason (bug?)
@@ -213,6 +214,7 @@ object SubtypeSettings {
         loadResourceSubtypes(context.resources)
         loadAdditionalSubtypes(context.prefs())
         loadEnabledSubtypes(context)
+        org.oscar.kb.latin.SettingsVersion.upgradeOldLanguages(context) // OSCAR
     }
 
     @Suppress("SameReturnValue")

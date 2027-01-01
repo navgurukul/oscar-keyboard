@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oscar's own texts. Names that also exist in src/main replace HeliBoard's. -->
+<resources>
+    <!-- replacements; the other languages are in values-*/oscar_names.xml, see scripts/oscar_names.py -->
+    <string name="english_ime_name" translatable="false">Oscar AI Keyboard</string>
+    <string name="spell_checker_service_name">Oscar AI Keyboard Spell Checker</string>
+    <string name="ime_settings">Oscar AI Settings</string>
+    <string name="android_spell_checker_settings">Oscar AI Keyboard Spell Checker Settings</string>
+    <!-- must differ from HeliBoard's, or the two apps cannot be installed side by side -->
+    <string name="clipboard_provider_authority" translatable="false">com.oscar.aikeyboard.clipprovider</string>
+    <string name="gesture_data_provider_authority" translatable="false">com.oscar.aikeyboard.provider</string>
+
+    <!-- first steps -->
+    <string name="oscar_welcome">Welcome to \n<font color='#008B8B'>Oscar AI Keyboard</font></string>
+    <string name="oscar_welcome_text">Keyboard with enhanced voice to text AI generated feature</string>
+    <string name="oscar_get_started">Get started</string>
+    <string name="oscar_setup_title">Let’s setup <font color="#51A09B">Oscar AI</font> \n<font color="#51A09B">Keyboard</font></string>
+    <string name="oscar_enable">Enable Oscar</string>
+    <string name="oscar_enable_hint">In the keyboard list screen, tap the toggle to \n enable <font color="#000000"> Oscar AI Keyboard</font></string>
+    <string name="oscar_select">Select Oscar</string>
+    <string name="oscar_select_hint">Tap to select <font color="#000000"> Oscar AI Keyboard</font> from the list \n as the default input keyboard</string>
+    <string name="oscar_try">Try your Keyboard</string>
+    <string name="oscar_done_hint"><font color="#000000">Installation Successful!!</font> \n Checkout text typing and voice typing on Oscar AI Keyboard</string>
+
+    <!-- home screen -->
+    <string name="oscar_try_hint">Tap below to try the keyboard</string>
+    <string name="oscar_try_field">Type Oscar by saying or speaking something…</string>
+    <string name="oscar_menu">Menu</string>
+    <string name="oscar_back">Back</string>
+    <string name="oscar_terms_title">Terms of Use</string>
+    <string name="oscar_privacy_title">Privacy Policy</string>
+    <string name="oscar_email_us">Email us</string>
+    <string name="oscar_no_email">No email client found</string>
+    <string name="oscar_history">Developer logs</string>
+    <string name="oscar_history_empty">No log history</string>
+    <string name="oscar_history_entry">%1$s : Original transcription</string>
+    <string name="oscar_recommend">Recommend Us</string>
+
+    <!-- voice typing -->
+    <string name="oscar_done">Done</string>
+    <string name="oscar_voice_permission">Microphone permission is required. Please grant it in app settings.</string>
+    <string name="oscar_nothing_to_copy">You do not have anything to copy</string>
+    <string name="oscar_voice_downloading">Getting voice typing ready: %1$d%%</string>
+    <string name="oscar_voice_ready">Voice typing is ready. Tap the mic and speak.</string>
+    <string name="oscar_voice_processing">Writing what you said…</string>
+    <string name="oscar_voice_nothing_heard">Didn\'t hear anything. Tap the mic and try again.</string>
+    <string name="oscar_voice_download_failed">Voice typing needs internet the first time. Connect and try again.</string>
+    <string name="oscar_voice_microphone_failed">The microphone is busy. Close other apps using it and try again.</string>
+    <string name="oscar_voice_failed">Voice typing didn\'t work. Please try again.</string>
+
+    <!-- the setting for leaving out "um" and the like, in the keyboard's settings -->
+    <string name="oscar_tidy_switch">Tidy what I say</string>
+    <string name="oscar_tidy_switch_summary">Leaves out \"um\", words said twice, and a stray \"you know\" or \"I mean\". Works offline, in English and Hindi.</string>
+
+    <!-- opens the personal dictionary, in the keyboard's settings -->
+    <string name="oscar_saved_words">Names and words I use</string>
+    <string name="oscar_saved_words_summary">Save them here, and voice typing gets them right more often. They stay on your phone.</string>
+
+    <!-- the optional online extra -->
+    <string name="oscar_online_title">Online extras (optional)</string>
+    <string name="oscar_online_switch">Improve my words online</string>
+    <string name="oscar_online_switch_summary">Fixes punctuation, grammar and repeated words after you speak, and adds an Oscar button that does the same for text you typed. Voice typing works without this.</string>
+    <string name="oscar_online_consent_title">Sign in to turn this on</string>
+    <string name="oscar_online_consent">The words you speak, and text you tap the Oscar button for, will be sent to Oscar\'s server and the AI service it uses. Your voice stays on your phone. Nothing is sent from password fields or in incognito mode.\n\nYou need an Oscar account. You can turn this off at any time.</string>
+    <string name="oscar_online_sign_in">Sign in with Google</string>
+    <string name="oscar_online_signed_in">You\'re signed in. Your words will now be improved online.</string>
+    <string name="oscar_online_sign_in_failed">Sign-in didn\'t work. Please try again.</string>
+    <string name="oscar_online_no_browser">You need a web browser to sign in.</string>
+    <string name="oscar_online_sign_out">Sign out</string>
+    <string name="oscar_online_credits">Credits left this month</string>
+    <string name="oscar_online_credits_loading">Checking…</string>
+    <string name="oscar_online_credits_unknown">Couldn\'t check. Tap to try again.</string>
+    <string name="oscar_online_credits_unlimited">Your plan has no limit.</string>
+    <!-- for example: 18.5 of 25, enough to improve about 74 texts -->
+    <string name="oscar_online_credits_left">%1$s of %2$s, enough to improve about %3$s texts. Your other Oscar apps use the same credits.</string>
+    <string name="oscar_online_improving">Improving your words…</string>
+    <string name="oscar_online_unchanged">Your text already looks good.</string>
+    <string name="oscar_online_no_text">Type or say something first.</string>
+    <string name="oscar_online_no_credits">You\'ve used this month\'s credits, so your words stay as they are.</string>
+    <string name="oscar_online_signed_out">You\'ve been signed out. Sign in again in the keyboard\'s settings.</string>
+    <string name="oscar_online_failed">Couldn\'t improve your text. Check your internet and try again.</string>
+    <string name="oscar_online_private">Not available in password fields or incognito mode.</string>
+
+    <string name="oscar_terms_of_use" translatable="false">
+
+    <li>By using the Oscar AI Keyboard App ("App"), you agree to be bound by these Terms of Use ("Terms"). If you do not agree with these Terms, you should not use the App.</li>
+    \n<li>The Oscar AI Keyboard App is a third-party integrable speech-to-text converter keyboard intended for use on Android devices. It allows users to input text via voice.</li>
+    \n<li>You are responsible for maintaining the confidentiality of your account and password and for using the App in compliance with all applicable laws and regulations. You agree not to misuse the App or attempt to interfere with its operation.</li>
+    \n<li>The App is licensed, not sold, to you. Subject to your compliance with these Terms, we grant you a limited, non-exclusive, non-transferable, revocable license to use the App.</li>
+    \n<li>You agree not to decompile, reverse engineer, or disassemble the App, use the App for any illegal or unauthorized purpose, or modify or create derivative works based on the App.</li>
+    \n<li>The App and its source code are open source, under the GNU General Public License version 3.0. For them, that licence comes before these Terms: nothing in these Terms limits your right under it to use, study, change and share them. You can find the code and the licence at <a href="https://github.com/navgurukul/oscar-keyboard"><font color="#000000">github.com/navgurukul/oscar-keyboard</font></a>.</li>
+    \n<li>We reserve the right to terminate or suspend your access to the App at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users.</li>
+    \n<li>The App is provided "as is" and "as available," without warranties of any kind, either express or implied, including, but not limited to, implied warranties of merchantability, fitness for a particular purpose, or non-infringement.</li>
+    \n<li>In no event shall Samyarth, its affiliates, or its licensors be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses, resulting from your use or inability to use the App, any unauthorized access to or use of our servers and/or any personal information stored therein, any interruption or cessation of transmission to or from the App, any bugs, viruses, trojan horses, or the like that may be transmitted to or through the App by any third party, or any errors or omissions in any content or for any loss or damage incurred as a result of the use of any content posted, emailed, transmitted, or otherwise made available through the App, whether based on warranty, contract, tort (including negligence), or any other legal theory, whether or not we have been informed of the possibility of such damage.</li>
+    \n<li>These Terms shall be governed and construed in accordance with the laws of Uttar Pradesh(India), without regard to its conflict of law provisions.</li>
+    \n<li>We reserve the right to modify these Terms at any time. Your continued use of the App after any such changes constitutes your acceptance of the new Terms.</li>
+    \n<li>If you have any questions about these Terms, please contact us at <a href="mailto:platforms@samyarth.org"><font color="#000000">platforms@samyarth.org</font></a>.</li>\n\n
+    </string>
+    <string name="oscar_privacy_policy" translatable="false">
+
+        <li>We value your privacy and are committed to protecting your personal data. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use the Oscar AI Keyboard App.</li>
+        \n<li>We collect personal information such as your email address and user preferences when you create an account or use the App. We also collect information about your usage of the App, such as the features you use, the time and duration of your use, and error reports.</li>
+
+\n<li>We use your information to provide and maintain the App, improve and personalize your experience, monitor and analyze usage and trends, send you updates, security alerts, and support messages, and comply with legal obligations.</li>
+        \n<li>Voice typing works on your phone, and your voice is never sent to us. If you turn on "Improve my words online" and sign in, the words you speak and the text you tap the Oscar button for are sent to our server and to the AI service it uses, only to improve them. You can turn this off in the settings at any time.</li>
+        \n<li>We do not share your personal information with third parties except with your consent, to comply with legal requirements, or to protect and defend our rights and property.</li>
+        \n<li>We implement appropriate technical and organizational measures to protect your personal data from unauthorized access, use, or disclosure.</li>
+        \n<li>We retain your personal data only for as long as necessary to fulfill the purposes for which it was collected or as required by law.</li>
+        \n<li>Depending on your jurisdiction, you may have the following rights regarding your personal data: access to your data, correction of inaccurate data, deletion of your data, restriction of processing, and data portability.</li>
+        \n<li>The App is not intended for use by children under the age of 13. We do not knowingly collect personal data from children under 13. If we learn that we have collected personal data from a child under 13, we will delete that information promptly.</li>
+        \n<li>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy within the App. Your continued use of the App after any such changes constitutes your acceptance of the new Privacy Policy.</li>
+        \n<li>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:platforms@samyarth.org"><font color="#000000">platforms@samyarth.org</font></a>.</li>\n\n
+
+    </string>
+</resources>

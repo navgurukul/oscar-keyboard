@@ -28,9 +28,9 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
      * A lock for accessing binary dictionary. Only closing binary dictionary is the operation
      * that change the state of dictionary.
      */
-    private final ReentrantReadWriteLock mLock = new ReentrantReadWriteLock();
+    final ReentrantReadWriteLock mLock = new ReentrantReadWriteLock(); // OSCAR: not private
 
-    private final BinaryDictionary mBinaryDictionary;
+    final BinaryDictionary mBinaryDictionary; // OSCAR: not private
 
     public ReadOnlyBinaryDictionary(final String filename, final long offset, final long length,
             final boolean useFullEditDistance, final Locale locale, final String dictType) {

@@ -1,0 +1,147 @@
+name: Take a new HeliBoard version
+# On the 1st of every month: merges HeliBoard's latest release, builds and tests the result, and opens a pull request.
+# If the merge has conflicts, or GitHub refuses the branch, it opens an issue that says what to do instead.
+# Nothing reaches people without a review: this never merges and never releases.
+
+on:
+  schedule:
+    - cron: '30 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: HeliBoard version, for example v4.3 (empty for the latest release)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-heliboard
+
+jobs:
+  # HeliBoard's new code runs here, so this job may only read
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      new: ${{ steps.find.outputs.new }}
+      merged: ${{ steps.merge.outputs.merged }}
+      tests: ${{ steps.tests.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find the version
+        id: find
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$TAG" ]; then TAG=$(gh api repos/HeliBorg/HeliBoard/releases/latest --jq .tag_name); fi
+          if ! [[ "$TAG" =~ ^v[0-9A-Za-z.-]+$ ]]; then echo "Not a version: $TAG"; exit 1; fi
+          git fetch --quiet --no-tags https://github.com/HeliBorg/HeliBoard "refs/tags/$TAG:refs/tags/$TAG"
+          new=true
+          if git merge-base --is-ancestor "$TAG" HEAD; then new=false; echo "We already have $TAG." >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+      - name: Merge
+        id: merge
+        if: steps.find.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.find.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          merged=true
+          bash scripts/merge-upstream.sh "$TAG" > report.txt || merged=false
+          cat report.txt
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir "$RUNNER_TEMP/update"
+          mv report.txt "$RUNNER_TEMP/update/"
+          if [ "$merged" = true ]; then git bundle create "$RUNNER_TEMP/update/merge.bundle" "heliboard-$TAG" "^$GITHUB_SHA"; fi
+          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.find.outputs.new == 'true'
+        with:
+          name: update
+          path: ${{ runner.temp }}/update
+
+      - uses: actions/setup-java@v4
+        if: steps.merge.outputs.merged == 'true'
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.merge.outputs.merged == 'true'
+      - name: Build and test
+        id: tests
+        if: steps.merge.outputs.merged == 'true'
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleOscarDebug testOscarRunTestsUnitTest --continue
+      - uses: actions/upload-artifact@v4
+        if: steps.tests.outcome == 'failure'
+        with:
+          name: reports
+          path: '*/build/reports'
+
+  propose:
+    needs: try
+    if: needs.try.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.try.outputs.tag }}
+      MERGED: ${{ needs.try.outputs.merged }}
+      TESTS: ${{ needs.try.outputs.tests }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: update
+          path: ${{ runner.temp }}/update
+      - name: Open a pull request, or an issue
+        run: |
+          branch=heliboard-$TAG
+          text=$RUNNER_TEMP/text.md
+          {
+            echo "HeliBoard's release notes: https://github.com/HeliBorg/HeliBoard/releases/tag/$TAG"
+            echo
+            if [ "$MERGED" = true ]; then echo "Build and tests: **$TESTS** ([run]($RUN))"; else echo "The merge has conflicts ([run]($RUN))."; fi
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/update/report.txt"
+            echo '```'
+          } > "$text"
+
+          if [ "$MERGED" = true ]; then
+            git fetch --quiet "$RUNNER_TEMP/update/merge.bundle" "$branch"
+            if git push origin "FETCH_HEAD:refs/heads/$branch"; then
+              for check in build-test-auto.yml phone-test.yml; do gh workflow run "$check" --ref "$branch" || true; done
+              if [ -n "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then exit 0; fi
+              { echo; echo "Merge this with a merge commit, never squash: see docs/UPSTREAM.md."; } >> "$text"
+              if gh pr create --head "$branch" --title "HeliBoard $TAG" --body-file "$text"; then exit 0; fi
+              { echo; echo "The branch \`$branch\` is ready, but GitHub did not let this workflow open the pull request. Please open it."; } >> "$text"
+            else
+              { echo; echo "GitHub does not let a workflow push HeliBoard's changes to workflow files. Run \`scripts/merge-upstream.sh $TAG\` on a computer, and push the branch \`$branch\`."; } >> "$text"
+            fi
+          else
+            { echo; echo "Run \`scripts/merge-upstream.sh $TAG\` on a computer, and follow docs/UPSTREAM.md."; } >> "$text"
+          fi
+          old=$(gh issue list --state open --search "in:title \"Take HeliBoard $TAG\"" --json number --jq '.[0].number // empty')
+          if [ -n "$old" ]; then gh issue comment "$old" --body-file "$text"; else gh issue create --title "Take HeliBoard $TAG" --body-file "$text"; fi

@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' version '9.1.1' }
+android {
+    namespace 'org.oscar.phonetest'
+    compileSdk 36
+    defaultConfig { applicationId 'org.oscar.phonetest'; minSdk 26; targetSdk 34; versionCode 1; versionName '1'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+}
+dependencies { androidTestImplementation 'androidx.test:runner:1.6.2'; androidTestImplementation 'androidx.test:core:1.6.1'; androidTestImplementation 'androidx.test.ext:junit:1.2.1' }

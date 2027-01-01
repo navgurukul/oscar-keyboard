@@ -108,6 +108,7 @@ public final class JniUtils {
                 Log.w(TAG, "Could not load native library " + JNI_LIB_NAME, ul);
             }
         }
+        sHaveGestureLib = true; // OSCAR: swipe typing needs no library, see SwipeTyping.kt
     }
 
     private JniUtils() {

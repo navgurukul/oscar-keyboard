@@ -1,0 +1,96 @@
+# Tests, builds and signs Oscar AI Keyboard, and releases it on Google Play's internal testing track. Tick "production"
+# once a version was checked there: it is first opened on a real phone, and reaches everyone after Google's review.
+# "What's new" is store/release-notes.txt.
+#
+# Secrets of this repository:
+#   OSCAR_KEYSTORE_BASE64   the upload key's file, base64
+#   OSCAR_KEY_PROPERTIES    key.properties with storePassword, keyAlias and keyPassword; its storeFile is not used
+#   PLAY_SERVICE_ACCOUNT    JSON key of the account that may release this app in Play Console
+#   FIREBASE_TEST_LAB       JSON key for the check on a real phone
+name: Release Oscar on Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: "Also release to everyone, after Google's review"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oscar-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE: app/build/outputs/bundle/oscarRelease/app-oscar-release.aab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-auth[requests]==2.37.0"
+      - name: Check "What's new"
+        run: python -I scripts/oscar_play.py check-notes
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests
+        run: |
+          chmod +x gradlew
+          ./gradlew testOscarRunTestsUnitTest
+
+      - name: Next version code
+        id: version
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          code=$(python -I scripts/oscar_play.py next-version-code)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.OSCAR_KEYSTORE_BASE64 }}
+          PROPERTIES: ${{ secrets.OSCAR_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PROPERTIES" ]; then echo "::error::The signing secrets are missing."; exit 1; fi
+          printf '%s' "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/upload.jks"
+          printf '%s\n' "$PROPERTIES" | tr -d '\r' | grep -v '^ *storeFile' > key.properties
+          echo "storeFile=$RUNNER_TEMP/upload.jks" >> key.properties
+
+      - name: Build
+        run: |
+          ./gradlew bundleOscarRelease -PoscarVersionCode=${{ steps.version.outputs.code }}
+          jarsigner -verify "$BUNDLE" | grep -q "jar verified" || { echo "::error::The bundle is not signed."; exit 1; }
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" key.properties
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: inputs.production
+      - name: Open it on a real phone (production only)
+        if: inputs.production
+        env:
+          TEST_LAB_KEY: ${{ secrets.FIREBASE_TEST_LAB }}
+        run: bash scripts/oscar_test_lab.sh "$BUNDLE"
+
+      - name: Release
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          tracks="--track internal"
+          if [ "${{ inputs.production }}" = true ]; then tracks="$tracks --track production"; fi
+          python -I scripts/oscar_play.py upload "$BUNDLE" $tracks --name "${{ steps.version.outputs.code }} ${GITHUB_SHA::7}"

@@ -27,6 +27,14 @@
             android:background="@drawable/toolbar_expand_key_background"
             style="?attr/suggestionWordStyle"
             android:contentDescription="@string/more_keys_strip_description" />
+        <!-- OSCAR -->
+        <org.oscar.kb.latin.VoiceStripView
+            android:id="@+id/oscar_voice_strip"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:hapticFeedbackEnabled="false"
+            android:soundEffectsEnabled="false" />
         <HorizontalScrollView
             android:id="@+id/toolbar_container"
             android:layout_width="match_parent"

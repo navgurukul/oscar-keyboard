@@ -1,0 +1,6 @@
+# "What's new" on Google Play, for the people who use the keyboard. At most 500 characters. Lines with # are left out.
+• Speak and Oscar types, in 75 languages. After one small download per language, it needs no internet.
+• Swipe to type in English, Hindi, Marathi and Hinglish, without internet.
+• Voice typing leaves out "um" and repeated words in English and Hindi.
+• Save the names and words you use, and voice typing gets them right more often.
+• Clipboard history, floating keyboard, and a language for each app.

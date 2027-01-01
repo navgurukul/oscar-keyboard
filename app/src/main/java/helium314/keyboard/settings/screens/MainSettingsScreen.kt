@@ -93,6 +93,9 @@ fun MainSettingsScreen(
                     onClick = onClickTextCorrection,
                     icon = R.drawable.ic_settings_correction
                 ) { NextScreenIcon() }
+                org.oscar.kb.speechRecognition.TidyPreference() // OSCAR
+                org.oscar.kb.speechRecognition.SavedWordsPreference() // OSCAR
+                org.oscar.kb.account.OnlinePreference() // OSCAR
                 Preference(
                     name = stringResource(R.string.settings_screen_secondary_layouts),
                     onClick = onClickLayouts,
