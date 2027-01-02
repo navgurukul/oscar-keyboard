@@ -1,13 +1,20 @@
 name: Phone test
 # Opens the keyboard on an Android emulator and swipes English and Hindi words on it. Free, as the repository is public.
+# Tick "emulator" to also open the release build and tap through it, the check a production release falls back to when
+# Firebase Test Lab can't run (scripts/device_smoke.sh). It releases nothing.
 
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tools/phone-test/**', 'scripts/phone_test.sh', '**.kts', '.github/workflows/phone-test.yml']
+    paths: ['app/**', 'tools/phone-test/**', 'scripts/phone_test.sh', 'scripts/device_smoke.sh', '**.kts', '.github/workflows/phone-test.yml']
   pull_request:
-    paths: ['app/**', 'tools/phone-test/**', 'scripts/phone_test.sh', '**.kts', '.github/workflows/phone-test.yml']
+    paths: ['app/**', 'tools/phone-test/**', 'scripts/phone_test.sh', 'scripts/device_smoke.sh', '**.kts', '.github/workflows/phone-test.yml']
   workflow_dispatch:
+    inputs:
+      emulator:
+        description: "Also open the release build on an emulator and tap through it. Releases nothing."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,3 +88,50 @@ jobs:
         with:
           name: phone-test-${{ matrix.android }}-${{ matrix.language }}
           path: phone-test/
+
+  emulator:
+    if: github.event_name == 'workflow_dispatch' && inputs.emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      # The release build, as people get it (shrunk), signed with a key made for this run only.
+      - name: Build the release app
+        run: |
+          pass="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/once.jks" -storepass "$pass" -keypass "$pass" -alias once \
+            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=emulator check"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=once\nkeyPassword=%s\n' "$RUNNER_TEMP/once.jks" "$pass" "$pass" > key.properties
+          chmod +x gradlew
+          ./gradlew assembleOscarRelease
+          cp app/build/outputs/apk/oscar/release/*.apk release.apk
+      - name: Get the machine ready for the emulator (hardware acceleration, disk space)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          # The emulator won't start with under 7.4 GB free. These come with GitHub's machine and no Android app uses them.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h "$HOME"
+      - name: Emulator check
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          ram-size: 2048M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash scripts/device_smoke.sh release.apk com.oscar.aikeyboard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-on-emulator
+          path: smoke/

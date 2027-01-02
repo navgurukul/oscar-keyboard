@@ -24,3 +24,5 @@ tools/*.txt
 # The log of prompts is private, never in this public repository
 prompts-for-learning.md
 /phone-test/
+/smoke/
+/release.apk
